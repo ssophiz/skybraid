@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module type="JAVA_MODULE" version="4">
+  <component name="NewModuleRootManager" inherit-compiler-output="true">
+    <exclude-output/>
+    <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$/src" isTestSource="false" packagePrefix="skybraid" />
+      <excludeFolder url="file://$MODULE_DIR$/build"/>
+      <excludeFolder url="file://$MODULE_DIR$/js"/>
+    </content>
+    <orderEntry type="inheritedJdk"/>
+    <orderEntry type="sourceFolder" forTests="false"/>
+    <orderEntry type="module-library">
+      <library name="KotlinStdlib">
+        <CLASSES><root url="jar://$KOTLIN_COMPILER_HOME$/lib/kotlin-stdlib.jar!/" /></CLASSES>
+        <JAVADOC/>
+        <SOURCES><root url="jar://$KOTLIN_COMPILER_HOME$/lib/kotlin-stdlib-sources.jar!/" /></SOURCES>
+      </library>
+    </orderEntry>
+  </component>
+</module>
