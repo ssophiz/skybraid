@@ -147,3 +147,46 @@ for(const fileMode of [true,false]){
   board.w.close();main.close();
 }
 assert.deepEqual(fail,[]);
+
+// Synthetic inputs into the packaged game. The simulated rectangle is
+// deliberately offset, so a page-space vs canvas-space mix-up fails here.
+let launches=0;
+for(const width of [640,960,1280]){
+  const {w,el,step,key,press}=boot('file:///local/Skybraid.html',true);
+  const rect={left:73,top:37,width,height:width*9/16};
+  el('sky').getBoundingClientRect=()=>rect;
+  w.dispatchEvent(new w.Event('resize'));
+  step();
+  for(const x of [18,144,269])for(const y of [12,33,53])for(const first of [0,1]){
+    const send=(pilot,action='pointerdown')=>{
+      const cx=rect.left+((pilot?952:41)+x)*rect.width/1280;
+      const cy=rect.top+(630+y)*rect.height/720;
+      press(cx,cy,20+pilot,action);
+    };
+    key('Enter');step();
+    send(first);step(250);
+    assert.equal(w.flight.together(),0);
+    send(1-first);step(250);
+    assert.equal(w.flight.together(),.5);
+    // Cancel one touch. A new half-second must start from zero.
+    send(1-first,'pointercancel');step(100);
+    assert.equal(w.flight.together(),0);
+    send(1-first);step(250);
+    assert.equal(w.flight.together(),.5);
+    step(250);
+    assert.match(el('status').textContent,/Linked!/);
+    for(let i=0;i<6;i++)step(500);
+    assert.ok(w.flight.position(0)>.9 && w.flight.position(1)>.9);
+    send(first,'pointerup');step(300);
+    assert.ok(w.flight.position(first)<.1 && w.flight.position(1-first)>.9);
+    send(1-first,'pointercancel');step(300);
+    assert.ok(w.flight.position(1-first)<.1);
+    key('Escape');step();
+    assert.equal(el('landing').hidden,false);
+    launches++;
+  }
+  w.close();
+}
+assert.equal(launches,54);
+assert.deepEqual(fail,[]);
+console.log('Cancelled and rejoined on scaled, offset canvases:',launches);
